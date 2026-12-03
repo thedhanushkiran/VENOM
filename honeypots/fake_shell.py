@@ -81,9 +81,10 @@ class FakeShell:
         return self.username or FAKE_USER
 
     def _cmd_id(self, args):
-        if self.username == "root":
+        user = self.username or FAKE_USER
+        if user == "root":
             return "uid=0(root) gid=0(root) groups=0(root)"
-        return "uid=1000(admin) gid=1000(admin) groups=1000(admin),27(sudo)"
+        return f"uid=1000({user}) gid=1000({user}) groups=1000({user}),27(sudo)"
 
     def _cmd_uname(self, args):
         if "-a" in args:
