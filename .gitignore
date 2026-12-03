@@ -1,0 +1,30 @@
+# Logs (honeypot session data — never commit real capture data)
+logs/*.json
+logs/*.log
+!logs/.gitkeep
+
+# Reports (generated artifacts)
+reports/*.pdf
+reports/*.html
+!reports/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.venv/
+*.egg-info/
+
+# Env / secrets
+.env
+*.key
+*.pem
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
