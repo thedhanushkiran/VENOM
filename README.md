@@ -59,11 +59,11 @@ Runs locally on consumer GPU hardware (tested target: RTX 5050, 4-bit quant).
 
 ## Roadmap
 
-- [ ] **Stage 1 — Fake SSH honeypot** — accepts any username/password, logs
+- [x] **Stage 1 — Fake SSH honeypot** — accepts any username/password, logs
       structured JSON (`time`, `src_ip`, `username`, `password`, commands
-      typed into the fake shell) ← **current step**
+      typed into the fake shell)
 - [ ] **Stage 2 — Rule-based classifier** — reads honeypot JSON logs, emits
-      attack labels (brute force, recon, etc.)
+      attack labels (brute force, recon, etc.) ← **current step**
 - [ ] **Stage 3 — Auto-block** — classifier flags an IP → `iptables`/`ufw`
       rule applied automatically
 - [ ] **Stage 4 — Daily report generator** — rules + local-LLM summaries →
@@ -73,6 +73,31 @@ Runs locally on consumer GPU hardware (tested target: RTX 5050, 4-bit quant).
 - [ ] **Stage 6 — Behavioral attacker profiling** — reconstruct attacker
       *kill-chain* stages from session/sequence data across honeypots
       (the research-flavored contribution)
+
+---
+
+## Running Stage 1 (SSH honeypot)
+
+```bash
+pip install -r requirements.txt
+cd honeypots
+python3 ssh_honeypot.py --host 0.0.0.0 --port 2222
+```
+
+A host key is auto-generated on first run (`honeypots/host_key.pem`, gitignored).
+Point an attacker (or yourself, for testing) at it:
+
+```bash
+ssh any_user@your-host -p 2222
+```
+
+Any username/password is accepted. Every session — auth attempts, every
+command typed in the fake shell, timestamps, source IP — is appended as one
+JSON line to `logs/ssh_honeypot_<date>.jsonl`.
+
+```bash
+tail -f logs/ssh_honeypot_*.jsonl | jq .
+```
 
 ---
 
