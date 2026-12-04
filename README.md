@@ -101,6 +101,15 @@ tail -f logs/ssh_honeypot_*.jsonl | jq .
 
 ---
 
+## Operator console
+
+A dashboard mock lives in `webui/index.html` — live session feed, threat
+breakdown, and setup steps for connecting your own network. Static example
+data for now; see `webui/README.md` for what it takes to wire it to real
+honeypot logs once the classifier (Stage 2) exists.
+
+---
+
 ## Deployment
 
 Run on a cheap cloud VM **you own**, exposed to the public internet — real
