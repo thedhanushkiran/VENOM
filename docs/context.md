@@ -26,21 +26,36 @@ for security-critical calls.
 Local model serving: **Ollama**, run locally (`ollama pull llama3.1:8b`,
 API at `localhost:11434`). Your RTX 5050 handles any of these quantized (4-bit).
 
-## Build order
-1. **Stage 1 (next step, not yet built):** fake SSH honeypot in Python
-   (paramiko/twisted), accept any username/password, log structured JSON
-   (time, src_ip, username, password, commands typed in fake shell)
-2. Rule-based classifier reading those JSON logs → attack labels
-3. Auto-block script: classifier flags IP → iptables/ufw rule
+## Build order and status
+1. **DONE** — fake SSH honeypot (`honeypots/`): paramiko, accepts any
+   credentials, logs structured JSONL. Hardened: connection caps (global and
+   per-IP), timeouts, session/command/line limits, heartbeat file, idempotent
+   session logging.
+2. **DONE** — rule-based classifier (`classifier/classifier.py`): labels
+   `scanner` / `brute_force` / `discovery` / `intrusion`, kill-chain stage,
+   reasons per call. Brute force is correlated across sessions by source IP
+   (10 min window, ≥ 5 password attempts) and only applies to sessions that
+   contributed guesses themselves.
+   Also done: read-only API (`api/server.py`) and the live operator console
+   (`webui/`), no mock data, textContent rendering, strict CSP, Basic auth
+   required off-loopback.
+3. **NEXT** — auto-block script: classifier flags IP → iptables/ufw rule.
+   Must be opt-in, with an allowlist, expiry on every block, and a dry-run
+   mode. Never block the operator's own address.
 4. Daily report generator (rules + local-LLM summaries → PDF/HTML)
 5. Add web + DB honeypots, extend the ruleset
 6. Session/sequence-based attacker profiling across honeypots — the
    research-flavored contribution: reconstruct attacker *behavioral* kill-chain
    stages from what they actually typed into the fake shell
 
+## Testing
+`python3 -m unittest discover -s tests -t .` — unit tests plus end-to-end
+tests that run the real honeypot against real SSH clients.
+
 ## Deploy notes
 Run on a cheap cloud VM you own, exposed to the internet — real scanners/bots
-hit it within hours on their own. Never on your home network.
+hit it within hours on their own. Never on your home network. Templates in
+`deploy/`. Reach the console over an SSH tunnel.
 
 ## Alternate names generated (if renaming later)
 COBRA, VIPER, FANG, TRAPDOOR, HYDRA, RAVEN, TALON, KRAIT, STINGER, ASPIC,
@@ -49,4 +64,5 @@ HoneyTrace, TrapNet, ChainBreaker, AEGIS-Local, SENTINEL-X — VENOM was the
 one picked.
 
 ## Where we left off
-Next concrete step: write Stage 1, the fake SSH honeypot script.
+Stages 1-2 and the console are complete and tested. Next concrete step: Stage 3
+(auto-block).

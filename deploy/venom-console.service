@@ -1,0 +1,31 @@
+# Template — operator console + API. Binds to loopback; reach it with
+#   ssh -L 8080:127.0.0.1:8080 you@vm
+# To bind to a non-loopback address you must also set VENOM_CONSOLE_USER and
+# VENOM_CONSOLE_PASSWORD (via EnvironmentFile, mode 0600) and put TLS in front.
+[Unit]
+Description=VENOM operator console
+After=network-online.target
+
+[Service]
+User=venom
+Group=venom
+WorkingDirectory=/opt/venom
+Environment=VENOM_LOG_DIR=/opt/venom/logs
+ExecStart=/usr/bin/python3 /opt/venom/api/server.py --host 127.0.0.1 --port 8080
+Restart=on-failure
+RestartSec=5
+
+# Read-only consumer of the logs.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+ReadOnlyPaths=/opt/venom
+
+[Install]
+WantedBy=multi-user.target

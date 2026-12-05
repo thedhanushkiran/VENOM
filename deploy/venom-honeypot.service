@@ -1,0 +1,36 @@
+# Template — adjust paths/user for your VM, then:
+#   sudo useradd --system --home /opt/venom --shell /usr/sbin/nologin venom
+#   sudo cp deploy/venom-honeypot.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now venom-honeypot
+#
+# Listens on 2222 (unprivileged). To expose it as port 22, move your real sshd
+# elsewhere first and redirect with a firewall rule rather than running as root.
+[Unit]
+Description=VENOM SSH honeypot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=venom
+Group=venom
+WorkingDirectory=/opt/venom/honeypots
+Environment=VENOM_LOG_DIR=/opt/venom/logs
+ExecStart=/usr/bin/python3 /opt/venom/honeypots/ssh_honeypot.py --host 0.0.0.0 --port 2222
+Restart=on-failure
+RestartSec=5
+
+# The process only needs to read the code and write logs.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+ReadWritePaths=/opt/venom/logs /opt/venom/honeypots
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target
